@@ -33,6 +33,14 @@ if not API_KEY:
 
 API_KEY = API_KEY.strip()
 
+import requests
+
+response = requests.get(
+    "https://api.groq.com/openai/v1/models",
+    headers={"Authorization": f"Bearer {API_KEY}"}
+)
+
+print("Groq API status:", response.status_code)
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     api_key=API_KEY,
