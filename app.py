@@ -4,7 +4,7 @@ import pandas as pd
 import re
 from backend import analyze_product_reviews
 
-# Page configuration
+# Page Configuration
 st.set_page_config(
     page_title="AI Product Review Reliability Detector",
     page_icon="🔍",
@@ -14,45 +14,42 @@ st.set_page_config(
 # Custom CSS
 st.markdown("""
 <style>
-.stApp {
-    background: #101522;
-    color: #F4F5FA;
-}
-.block-container {
-    padding-top: 2rem;
-    max-width: 1450px;
-}
-[data-testid="stSidebar"] {
-    background: #171E2F;
-    border-right: 1px solid #303D58;
-}
+.stApp {background:#101522; color:#F4F5FA;}
+.block-container {max-width:1450px; padding-top:2rem;}
+[data-testid="stSidebar"] {background:#171E2F;}
+
 .hero {
-    background: linear-gradient(120deg, #202B42, #30264A);
-    padding: 30px;
-    border-radius: 18px;
-    border: 1px solid #414568;
-    margin-bottom: 25px;
+    background:linear-gradient(120deg,#202B42,#30264A);
+    padding:25px; border-radius:16px; margin-bottom:20px;
 }
-.hero h1 {
-    color: #C3F28C;
-    font-size: 34px;
+.hero h1 {color:#C3F28C; font-size:34px;}
+.hero p {color:#E0E5F0; font-size:16px;}
+
+[data-testid="stWidgetLabel"] p {
+    color:white !important; font-size:17px !important;
+    font-weight:700 !important;
 }
-.hero p {
-    color: #C4CAD8;
-    font-size: 15px;
+
+.stTextInput input, .stTextArea textarea {
+    background:#F4F6FC !important;
+    color:#172033 !important;
+    font-size:16px !important;
+    border:2px solid #8290AC !important;
+    border-radius:9px !important;
 }
+
+.stTextArea textarea {line-height:1.8 !important;}
+
+.stButton button {
+    background:#C3F28C !important;
+    color:#172033 !important;
+    font-weight:700 !important;
+    min-height:45px;
+}
+
 .panel {
-    background: #192337;
-    border: 1px solid #303D58;
-    border-radius: 15px;
-    padding: 20px;
-    min-height: 250px;
-}
-.metric-card {
-    background: #192337;
-    border: 1px solid #303D58;
-    border-radius: 12px;
-    padding: 15px;
+    background:#192337; border:1px solid #53617D;
+    border-radius:12px; padding:18px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -62,85 +59,65 @@ st.markdown("""
 st.sidebar.title("🔍 Review Analyzer")
 st.sidebar.caption("AI PRODUCT REVIEW INTELLIGENCE")
 st.sidebar.divider()
-
-product = st.sidebar.text_input(
-    "Product Name",
-    placeholder="Enter product name"
-)
-
-reviews = st.sidebar.text_area(
-    "Customer Reviews",
-    placeholder="Enter one review per line...",
-    height=250
-)
-
-analyze = st.sidebar.button(
-    "Analyze Reviews",
-    use_container_width=True
-)
-
-st.sidebar.divider()
-st.sidebar.caption("Powered by Python, LangChain and Groq")
+st.sidebar.write("Analyze product reviews using Python, LangChain and Groq.")
+st.sidebar.caption("Manual Review Analysis")
 
 
-# Project title
+# Header
 st.markdown("""
 <div class="hero">
-    <h1>AI Product Review Reliability Detector</h1>
-    <p>
-    An intelligent application that analyzes customer reviews,
-    identifies suspicious patterns and understands customer sentiment.
-    </p>
+<h1>AI Product Review Reliability Detector</h1>
+<p>Analyze customer reviews, identify suspicious patterns,
+detect exact duplicates and understand customer sentiment.</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# Problem statement
+# Problem Statement
 st.markdown("## 📌 Problem Statement")
-
 st.write("""
-E-commerce platforms contain thousands of customer reviews.
-However, duplicate, biased and potentially misleading reviews
-can make it difficult for customers to identify genuine product
-experiences and make informed purchasing decisions.
-
-This project uses Large Language Models and LangChain to analyze
-customer reviews, identify suspicious patterns, detect exact
-duplicates and summarize positive and negative customer opinions.
+Duplicate, biased and potentially misleading e-commerce reviews
+can make purchasing decisions difficult. This application uses
+LLMs and Python to analyze review reliability and customer sentiment.
 """)
 
-# Project objectives
 with st.expander("🎯 Project Objectives"):
     st.markdown("""
-    - Analyze manually entered product reviews.
-    - Identify exact duplicate reviews using Python.
-    - Detect potentially suspicious review patterns.
-    - Classify overall customer sentiment.
+    - Detect exact duplicate reviews.
+    - Identify potentially suspicious patterns.
+    - Analyze customer sentiment.
     - Extract positive and negative feedback.
     - Identify major customer complaints.
-    - Present insights through an interactive dashboard.
     """)
 
+
+# Main Input Section
 st.divider()
+st.markdown("## 📝 Enter Product Details")
+
+product = st.text_input(
+    "Product Name",
+    placeholder="Example: boAt Airdopes 141"
+)
+
+reviews = st.text_area(
+    "Customer Reviews (one review per line)",
+    placeholder="Enter customer reviews here...",
+    height=250
+)
+
+review_list = [r.strip() for r in reviews.splitlines() if r.strip()]
+st.caption(f"Total reviews entered: {len(review_list)}")
+
+analyze = st.button("🔍 Analyze Reviews", use_container_width=True)
 
 
-# Analysis section
-st.markdown("## 🔎 Product Review Analysis")
-
-if not analyze:
-    st.info(
-        "Enter a product name and customer reviews in the sidebar "
-        "to start the analysis."
-    )
-
+# Analysis
 if analyze:
-
     if not product.strip() or not reviews.strip():
         st.warning("Please enter both product name and customer reviews.")
-
     else:
         with st.spinner("Analyzing customer reviews..."):
-
             try:
                 result = analyze_product_reviews(product, reviews)
 
@@ -150,7 +127,6 @@ if analyze:
                 positive = sentiment.get("positive_feedback", [])
                 negative = sentiment.get("negative_feedback", [])
                 complaints = sentiment.get("main_complaints", [])
-
                 overall = sentiment.get("overall_sentiment", "Unknown")
 
                 match = re.search(
@@ -158,138 +134,100 @@ if analyze:
                     reliability,
                     re.IGNORECASE
                 )
+                level = match.group(1).upper() if match else "N/A"
 
-                reliability_level = (
-                    match.group(1).upper() if match else "N/A"
-                )
+                st.divider()
+                st.markdown(f"## 📊 Analysis Results: {product}")
 
-                review_count = len([
-                    line for line in reviews.splitlines()
-                    if line.strip()
-                ])
-
-                st.markdown(f"### 📊 Analysis Results: {product}")
-
-                # Metrics
                 c1, c2, c3, c4 = st.columns(4)
-
-                c1.metric("Total Reviews", review_count)
-                c2.metric("Reliability", reliability_level)
+                c1.metric("Total Reviews", len(review_list))
+                c2.metric("Reliability", level)
                 c3.metric("Positive Feedback", len(positive))
                 c4.metric("Negative Feedback", len(negative))
 
                 st.divider()
-
-                # Side-by-side analysis
                 st.markdown("### 📋 Reliability & Sentiment Overview")
 
                 left, right = st.columns(2, gap="large")
 
                 with left:
-                    st.markdown(
-                        '<div class="panel">'
-                        '<h3>🛡️ Reliability Analysis</h3>',
-                        unsafe_allow_html=True
-                    )
-
-                    if reliability_level == "HIGH":
-                        st.success("HIGH Reliability")
-                    elif reliability_level == "MEDIUM":
-                        st.warning("MEDIUM Reliability")
-                    elif reliability_level == "LOW":
-                        st.error("LOW Reliability")
+                    st.markdown('<div class="panel"><h3>🛡️ Reliability Analysis</h3>',
+                                unsafe_allow_html=True)
+                    if level == "HIGH":
+                        st.success(level + " Reliability")
+                    elif level == "MEDIUM":
+                        st.warning(level + " Reliability")
+                    elif level == "LOW":
+                        st.error(level + " Reliability")
                     else:
-                        st.info("Reliability assessment unavailable")
-
+                        st.info("Assessment unavailable")
                     st.write(reliability)
                     st.markdown("</div>", unsafe_allow_html=True)
 
                 with right:
-                    st.markdown(
-                        '<div class="panel">'
-                        '<h3>💬 Sentiment Analysis</h3>',
-                        unsafe_allow_html=True
-                    )
-
+                    st.markdown('<div class="panel"><h3>💬 Sentiment Analysis</h3>',
+                                unsafe_allow_html=True)
                     st.metric("Overall Sentiment", overall)
 
                     st.markdown("**🟢 Positive Feedback**")
-                    if positive:
-                        for item in positive:
-                            st.write("•", item)
-                    else:
+                    for item in positive:
+                        st.write("•", item)
+                    if not positive:
                         st.caption("No positive feedback identified.")
 
                     st.markdown("**🔴 Negative Feedback**")
-                    if negative:
-                        for item in negative:
-                            st.write("•", item)
-                    else:
+                    for item in negative:
+                        st.write("•", item)
+                    if not negative:
                         st.caption("No negative feedback identified.")
-
                     st.markdown("</div>", unsafe_allow_html=True)
 
                 st.divider()
-
-                # Sentiment visualization
                 st.markdown("### 📈 Customer Sentiment Insights")
 
-                chart_data = pd.DataFrame({
-                    "Sentiment": ["Positive", "Negative"],
-                    "Count": [len(positive), len(negative)]
-                })
+                chart, complaints_col = st.columns(2)
 
-                chart_col, complaint_col = st.columns(2)
+                with chart:
+                    data = pd.DataFrame({
+                        "Sentiment": ["Positive", "Negative"],
+                        "Count": [len(positive), len(negative)]
+                    })
+                    st.bar_chart(data.set_index("Sentiment"))
 
-                with chart_col:
-                    st.markdown("#### Sentiment Distribution")
-                    st.bar_chart(
-                        chart_data.set_index("Sentiment")
-                    )
-
-                with complaint_col:
+                with complaints_col:
                     st.markdown("#### Main Customer Complaints")
-
                     if complaints:
                         for item in complaints:
                             st.warning(item)
                     else:
                         st.info("No major complaints identified.")
 
-                st.divider()
-
-                # Complete report
-                st.markdown("### 📄 Detailed Analysis")
-
-                with st.expander("View Complete Reliability Report"):
+                with st.expander("📄 Complete Reliability Report"):
                     st.write(reliability)
 
-                with st.expander("View Complete Sentiment Report"):
+                with st.expander("📄 Complete Sentiment Report"):
                     st.json(sentiment)
+
+                st.caption(
+                    "Reliability levels are AI-generated indicators, "
+                    "not proof that reviews are fake or genuine."
+                )
 
             except Exception as e:
                 st.error(f"Analysis failed: {e}")
 
 
-# Project information
+# Project Information
 st.divider()
-
 st.markdown("## 🛠️ Project Information")
 
-info1, info2, info3 = st.columns(3)
-
-info1.markdown("**Technologies**")
-info1.write("Python, Streamlit, LangChain, Groq")
-
-info2.markdown("**AI Components**")
-info2.write("LLM, Prompt Templates, LCEL, RunnableParallel")
-
-info3.markdown("**Input Method**")
-info3.write("Manual customer review input")
+a, b, c = st.columns(3)
+a.write("**Technologies**")
+a.write("Python, Streamlit, LangChain, Groq")
+b.write("**AI Components**")
+b.write("LLM, Prompt Templates, LCEL, RunnableParallel")
+c.write("**Input Method**")
+c.write("Manual Customer Reviews")
 
 st.divider()
-
-st.caption(
-    "AI Product Review Reliability Detector | "
-    "Developed using Python, LangChain and Groq"
-)
+st.caption("AI Product Review Reliability Detector | Python • LangChain • Groq")
