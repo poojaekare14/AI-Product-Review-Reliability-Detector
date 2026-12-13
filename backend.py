@@ -11,19 +11,27 @@ from langchain_core.runnables import RunnableParallel, RunnableLambda
 
 # 1. Groq Configuration
 
+
+import os
+import streamlit as st
+from dotenv import load_dotenv
+
 load_dotenv()
 
-API_KEY = os.getenv("GROQ_API_KEY")
+# Prefer Streamlit Cloud Secrets
+try:
+    API_KEY = st.secrets.get("GROQ_API_KEY")
+except Exception:
+    API_KEY = None
 
+# Use local .env if Streamlit Secret is unavailable
 if not API_KEY:
-    try:
-        import streamlit as st
-        API_KEY = st.secrets["GROQ_API_KEY"]
-    except Exception:
-        API_KEY = None
+    API_KEY = os.getenv("GROQ_API_KEY")
 
 if not API_KEY:
     raise ValueError("Groq API key not found.")
+
+API_KEY = API_KEY.strip()
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
