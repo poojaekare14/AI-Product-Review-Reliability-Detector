@@ -16,7 +16,14 @@ load_dotenv()
 API_KEY = os.getenv("GROQ_API_KEY")
 
 if not API_KEY:
-    raise ValueError("Groq API key not found in .env")
+    try:
+        import streamlit as st
+        API_KEY = st.secrets["GROQ_API_KEY"]
+    except Exception:
+        API_KEY = None
+
+if not API_KEY:
+    raise ValueError("Groq API key not found.")
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
